@@ -1,6 +1,10 @@
+catalog:
+  eslint: ^10.6.0
+  globals: ^17.7.0
 overrides:
-  eslint: $eslint
-  globals: $globals
+  eslint: "catalog:"
+  globals: "catalog:"
 allowBuilds:
   sharp: true
 minimumReleaseAge: 0
+verifyDepsBeforeRun: warn

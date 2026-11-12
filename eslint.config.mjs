@@ -3,9 +3,10 @@ import unusedImports from "eslint-plugin-unused-imports"
 import regexPlugin from "eslint-plugin-regexp"
 import nodePlugin from "eslint-plugin-n"
 import stylistic from "@stylistic/eslint-plugin"
+import ordering from "eslint-plugin-ordering-conventions"
 import tseslint from "typescript-eslint"
-import unicorn from "eslint-plugin-unicorn"
 import globals from "globals"
+import unicorn from "eslint-plugin-unicorn"
 import sonar from "eslint-plugin-sonarjs"
 
 export default defineConfig([
@@ -25,14 +26,19 @@ export default defineConfig([
 		extends: tseslint.configs.strictTypeChecked
 	},
 	{
+		...nodePlugin.configs["flat/recommended-module"],
 		name: "node",
-		files: ["**/*.{js,cjs,mjs,ts,cts,mts}"],
-		...nodePlugin.configs["flat/recommended-module"]
+		files: ["**/*.{js,cjs,mjs,ts,cts,mts}"]
 	},
 	{
+		...regexPlugin.configs["flat/recommended"],
 		name: "regexp",
-		files: ["**/*.{js,cjs,mjs,ts,cts,mts}"],
-		...regexPlugin.configs["flat/recommended"]
+		files: ["**/*.{js,cjs,mjs,ts,cts,mts}"]
+	},
+	{
+		...ordering.configs.recommended,
+		name: "ordering-conventions",
+		files: ["**/*.{js,cjs,mjs,ts,cts,mts}"]
 	},
 	{
 		files: ["**/*.{js,cjs,mjs,ts,cts,mts}"],
@@ -448,8 +454,10 @@ export default defineConfig([
 			}],
 			"unicorn/no-array-sort": "off",
 			"unicorn/no-top-level-side-effects": "off",
+			"unicorn/prefer-early-return": "off",
 			"unicorn/prefer-string-replace-all": "off",
 			"unicorn/prefer-string-slice": "off",
+			"unicorn/prefer-type-error": "off",
 
 			"unused-imports/no-unused-imports": "error"
 		}
