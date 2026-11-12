@@ -8,8 +8,8 @@ const cwd = process.cwd()
  * @param {string | undefined} directory
  * @param {boolean} force
  */
-export default function GetOutputDirectory(directory, force){
-	if(!directory) return GetOutputDirectory(cwd, force)
+export default function getOutputDirectory(directory, force){
+	if(!directory) return getOutputDirectory(cwd, force)
 
 	const path = resolve(cwd, directory)
 	const relativePath = relative(root, path)

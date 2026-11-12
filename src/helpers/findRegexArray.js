@@ -2,7 +2,7 @@
  * @param {string} searchString
  * @param {RegExp[]} regexArray
  */
-export default function FindRegexArray(searchString, regexArray){
+export default function findRegexArray(searchString, regexArray){
 	/** @type {string | undefined} */
 	let id
 

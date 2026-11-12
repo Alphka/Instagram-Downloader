@@ -1,3 +1,4 @@
+// cspell:ignore eligiblity
 type AdditionalCandidates<T extends ImageVersion | VideoVersion> = {
 	igtv_first_frame: T
 	first_frame: T
@@ -5,8 +6,8 @@ type AdditionalCandidates<T extends ImageVersion | VideoVersion> = {
 }
 
 export interface MediaVersion {
-	width: number
 	height: number
+	width: number
 	url: string
 }
 
@@ -18,66 +19,85 @@ export interface VideoVersion extends MediaVersion {
 }
 
 export interface GenericUser {
+	profile_grid_display_type: "default"
+	profile_pic_url: string | null
+	profile_pic_id: string
+	is_verified: boolean
+	is_private: boolean
+	full_name: string
+	username: string | null
+	pk_id: string
 	id: `${number}` | null
 	pk: string
-	pk_id: string
-	username: string | null
-	full_name: string
-	is_private: boolean
-	is_verified: boolean
-	profile_pic_id: string
-	profile_pic_url: string | null
-	profile_grid_display_type: "default"
 }
 
 type APIStatus = "ok" | "fail"
 
 export interface FeedItem {
-	taken_at: number
-	pk: string
-	id: string
-	device_timestamp: number
-	media_type: number
-	code: string
-	client_cache_key: string
-	filter_type: number
-	is_unified_video: boolean
-	should_request_ads: boolean
-	original_media_has_visual_reply_media: boolean
-	caption_is_edited: boolean
-	like_and_view_counts_disabled: boolean
-	commerciality_status: "not_commercial"
-	is_paid_partnership: boolean
+	coauthor_producer_can_see_organic_insights?: boolean
 	is_visual_reply_commenter_notice_enabled: boolean
-	clips_tab_pinned_user_ids: string[]
-	has_delayed_metadata: boolean
-	comment_likes_enabled: boolean
-	comment_threading_enabled: boolean
-	max_num_visible_preview_comments: number
-	has_more_comments: boolean
-	photo_of_you: boolean
+	original_media_has_visual_reply_media: boolean
 	is_organic_product_tagging_eligible: boolean
+	commerce_integrity_review_decision: null
+	inline_composer_display_condition?: "impression_trigger"
+	hide_view_all_comment_entrypoint?: boolean
+	max_num_visible_preview_comments: number
+	can_view_more_preview_comments?: boolean
+	like_and_view_counts_disabled: boolean
+	third_party_downloads_enabled: boolean
+	profile_grid_control_enabled: boolean
+	video_subtitles_confidence: number
 	can_see_insights_as_brand: boolean
-	user: GenericUser & {
-		has_anonymous_profile_picture: boolean
-		fan_club_info: {
-			fan_club_id: null
-			fan_club_name: null
-			is_fan_club_referral_eligible: null
-			fan_consideration_page_revamp_eligiblity: null
-			is_fan_club_gifting_eligible: null
-		}
-		transparency_product_enabled: boolean
-		is_favorite: boolean
-		is_unpublished: boolean
-		account_badges: any[]
-		latest_reel_media: number
+	clips_tab_pinned_user_ids: string[]
+	comment_threading_enabled: boolean
+	ig_media_sharing_disabled: boolean
+	integrity_review_decision: "pending"
+	comment_inform_treatment: {
+		should_have_inform_treatment: boolean
+		text: string
+		url: string | null
+		action_type: null
 	}
-	can_viewer_reshare: boolean
-	like_count: number
-	has_liked: boolean
-	top_likers: any[]
+	organic_tracking_token: string
+	accessibility_caption?: string
+	comment_likes_enabled: boolean
+	sharing_friction_info: {
+		should_have_sharing_friction: boolean
+		bloks_app_url: null
+		sharing_friction_payload: null
+	}
+	carousel_media_count?: number
+	commerciality_status: "not_commercial"
+	has_delayed_metadata: boolean
+	show_shop_entrypoint: boolean
 	facepile_top_likers: any[]
+	is_paid_partnership: boolean
+	media_cropping_info: MediaCroppingInfo
+	number_of_qualities: number
+	video_dash_manifest?: string
+	can_viewer_reshare: boolean
+	coauthor_producers?: {
+		pk: string
+		pk_id: string
+		username: string
+		full_name: string
+		is_private: boolean
+		is_verified: boolean
+		profile_pic_id: string
+		profile_pic_url: string
+	}[]
+	is_in_profile_grid: boolean
+	should_request_ads: boolean
+	caption_is_edited: boolean
+	comments_disabled?: boolean
+	has_more_comments: boolean
+	client_cache_key: string
+	device_timestamp: number
+	has_shared_to_fb: number
+	is_dash_eligible: number
+	is_unified_video: boolean
+	preview_comments?: GenericUser[]
+	can_viewer_save: boolean
 	image_versions2: {
 		candidates: ImageVersion[]
 		additional_candidates?: AdditionalCandidates<ImageVersion>
@@ -98,82 +118,7 @@ export interface FeedItem {
 			}
 		}
 	}
-	video_subtitles_confidence: number
-	caption: Caption | null
-	comment_inform_treatment: {
-		should_have_inform_treatment: boolean
-		text: string
-		url: string | null
-		action_type: null
-	}
-	sharing_friction_info: {
-		should_have_sharing_friction: boolean
-		bloks_app_url: null
-		sharing_friction_payload: null
-	}
-	is_dash_eligible: number
-	video_dash_manifest?: string
-	video_codec?: string
-	number_of_qualities: number
-	video_versions?: VideoVersion[]
-	has_audio?: boolean
-	video_duration?: number
-	can_viewer_save: boolean
-	is_in_profile_grid: boolean
-	profile_grid_control_enabled: boolean
-	view_count: number
-	play_count: number
-	organic_tracking_token: string
-	third_party_downloads_enabled: boolean
-	has_shared_to_fb: number
-	product_type: "clips"
-	show_shop_entrypoint: boolean
-	deleted_reason: number
-	integrity_review_decision: "pending"
-	commerce_integrity_review_decision: null
-	music_metadata: null
-	is_artist_pick: boolean
-	ig_media_sharing_disabled: boolean
-	can_view_more_preview_comments?: boolean
-	preview_comments?: GenericUser[]
-	comments?: {
-		pk: string
-		user_id: string
-		text: string
-		type: number
-		created_at: number
-		created_at_utc: number
-		content_type: string
-		status: string
-		bit_flags: number
-		did_report_as_spam: boolean
-		share_enabled: boolean
-		user: {
-			pk: string
-			pk_id: string
-			username: string
-			full_name: string
-			is_private: boolean
-			is_verified: boolean
-			profile_pic_id: string
-			profile_pic_url: string
-			fbid_v2: string
-		}
-		is_covered: boolean
-		is_ranked_comment: boolean
-		media_id: string
-		has_liked_comment: boolean
-		comment_like_count: number
-		private_reply_status: number
-		has_translation?: boolean
-		parent_comment_id?: string
-	}[]
-	comment_count: number
-	hide_view_all_comment_entrypoint?: boolean
-	inline_composer_display_condition?: "impression_trigger"
-	clips_metadata?: ClipsMetadata
-	media_cropping_info: MediaCroppingInfo
-	carousel_media_count?: number
+	original_height?: number
 	carousel_media?: {
 		id: string
 		media_type: number
@@ -225,25 +170,57 @@ export interface FeedItem {
 		video_codec?: string
 		number_of_qualities?: number
 	}[]
-	usertags?: {
-		in: {
-			user: GenericUser
-			position: number[]
-			start_time_in_video_in_sec: null
-			duration_in_video_in_sec: null
-		}[]
-	}
-	coauthor_producers?: {
+	clips_metadata?: ClipsMetadata
+	deleted_reason: number
+	is_artist_pick: boolean
+	music_metadata: null
+	original_width?: number
+	video_duration?: number
+	video_versions?: VideoVersion[]
+	comment_count: number
+	photo_of_you: boolean
+	product_type: "clips"
+	filter_type: number
+	video_codec?: string
+	like_count: number
+	media_type: number
+	play_count: number
+	top_likers: any[]
+	view_count: number
+	has_audio?: boolean
+	has_liked: boolean
+	comments?: {
 		pk: string
-		pk_id: string
-		username: string
-		full_name: string
-		is_private: boolean
-		is_verified: boolean
-		profile_pic_id: string
-		profile_pic_url: string
+		user_id: string
+		text: string
+		type: number
+		created_at: number
+		created_at_utc: number
+		content_type: string
+		status: string
+		bit_flags: number
+		did_report_as_spam: boolean
+		share_enabled: boolean
+		user: {
+			pk: string
+			pk_id: string
+			username: string
+			full_name: string
+			is_private: boolean
+			is_verified: boolean
+			profile_pic_id: string
+			profile_pic_url: string
+			fbid_v2: string
+		}
+		is_covered: boolean
+		is_ranked_comment: boolean
+		media_id: string
+		has_liked_comment: boolean
+		comment_like_count: number
+		private_reply_status: number
+		has_translation?: boolean
+		parent_comment_id?: string
 	}[]
-	coauthor_producer_can_see_organic_insights?: boolean
 	location?: {
 		pk: string
 		short_name: string
@@ -257,41 +234,88 @@ export interface FeedItem {
 		lat: number
 		is_eligible_for_guides: boolean
 	}
+	taken_at: number
+	usertags?: {
+		in: {
+			user: GenericUser
+			position: number[]
+			start_time_in_video_in_sec: null
+			duration_in_video_in_sec: null
+		}[]
+	}
+	caption: Caption | null
+	code: string
+	user: GenericUser & {
+		has_anonymous_profile_picture: boolean
+		fan_club_info: {
+			fan_club_id: null
+			fan_club_name: null
+			is_fan_club_referral_eligible: null
+			fan_consideration_page_revamp_eligiblity: null
+			is_fan_club_gifting_eligible: null
+		}
+		transparency_product_enabled: boolean
+		is_favorite: boolean
+		is_unpublished: boolean
+		account_badges: any[]
+		latest_reel_media: number
+	}
 	lat?: number
 	lng?: number
-	accessibility_caption?: string
-	original_width?: number
-	original_height?: number
-	comments_disabled?: boolean
+	id: string
+	pk: string
 }
 
 export interface PreviewComment {
-	pk: string
+	private_reply_status: number
+	comment_like_count: number
+	did_report_as_spam: boolean
+	has_liked_comment: boolean
+	is_ranked_comment: boolean
+	parent_comment_id?: string
+	has_translation?: boolean
+	created_at_utc: number
+	share_enabled: boolean
+	content_type: string
+	created_at: number
+	is_covered: boolean
+	bit_flags: number
+	media_id: string
 	user_id: string
+	status: string
 	text: string
 	type: number
-	created_at: number
-	created_at_utc: number
-	content_type: string
-	status: string
-	bit_flags: number
-	did_report_as_spam: boolean
-	share_enabled: boolean
 	user: GenericUser & {
 		fbid_v2: string
 	}
-	is_covered: boolean
-	is_ranked_comment: boolean
-	media_id: string
-	has_liked_comment: boolean
-	comment_like_count: number
-	private_reply_status: number
-	has_translation?: boolean
-	parent_comment_id?: string
+	pk: string
 }
 
 export interface ClipsMetadata {
-	music_info: null
+	disable_use_in_clips_client_cache: boolean
+	professional_clips_upsell_type: number
+	is_public_chat_welcome_video: boolean
+	viewer_interaction_settings: null
+	clips_creation_entry_point: "feed"
+	asset_recommendation_info: null
+	content_appreciation_info: {
+		enabled: boolean
+	}
+	contextual_highlight_info: null
+	branded_content_tag_info: {
+		can_add_tag: boolean
+	}
+	is_fan_club_promo_video: boolean
+	merchandising_pill_info: null
+	reels_on_the_rise_info: null
+	additional_audio_info: {
+		additional_audio_username: null
+		audio_reattribution_info: {
+			should_allow_restore: boolean
+		}
+	}
+	breaking_content_info: null
+	breaking_creator_info: null
 	original_sound_info: {
 		audio_asset_id: string
 		music_canonical_id: string | null
@@ -323,9 +347,20 @@ export interface ClipsMetadata {
 		xpost_fb_creator_info: null
 		nft_info: null
 	}
-	audio_type: "original_sounds"
+	audio_ranking_info: {
+		best_audio_cluster_id: string
+	}
 	music_canonical_id: string
+	achievements_info: {
+		show_achievements: boolean
+		num_earned_achievements: null
+	}
+	show_achievements: boolean
+	is_shared_to_fb: boolean
+	challenge_info: null
 	featured_label: null
+	shopping_info: null
+	template_info: null
 	mashup_info: {
 		mashups_allowed: boolean
 		can_toggle_mashups_allowed: boolean
@@ -338,44 +373,10 @@ export interface ClipsMetadata {
 		is_creator_requesting_mashup: boolean
 		has_nonmimicable_additional_audio: boolean
 	}
-	nux_info: null
-	viewer_interaction_settings: null
-	branded_content_tag_info: {
-		can_add_tag: boolean
-	}
-	shopping_info: null
-	additional_audio_info: {
-		additional_audio_username: null
-		audio_reattribution_info: {
-			should_allow_restore: boolean
-		}
-	}
-	is_shared_to_fb: boolean
-	breaking_content_info: null
-	challenge_info: null
-	reels_on_the_rise_info: null
-	breaking_creator_info: null
-	asset_recommendation_info: null
-	contextual_highlight_info: null
-	clips_creation_entry_point: "feed"
-	audio_ranking_info: {
-		best_audio_cluster_id: string
-	}
-	template_info: null
-	is_fan_club_promo_video: boolean
-	disable_use_in_clips_client_cache: boolean
-	content_appreciation_info: {
-		enabled: boolean
-	}
-	achievements_info: {
-		show_achievements: boolean
-		num_earned_achievements: null
-	}
-	show_achievements: boolean
+	audio_type: "original_sounds"
+	music_info: null
 	show_tips: boolean
-	merchandising_pill_info: null
-	is_public_chat_welcome_video: boolean
-	professional_clips_upsell_type: number
+	nux_info: null
 }
 
 export interface MediaCroppingInfo {
@@ -388,58 +389,58 @@ export interface MediaCroppingInfo {
 }
 
 export interface Caption {
-	pk: string
+	private_reply_status: number
+	did_report_as_spam: boolean
+	is_ranked_comment: boolean
+	has_translation?: boolean
+	created_at_utc: number
+	share_enabled: boolean
+	content_type: string
+	created_at: number
+	is_covered: boolean
+	bit_flags: number
+	media_id: string
 	user_id: string
+	status: string
 	text: string
 	type: number
-	created_at: number
-	created_at_utc: number
-	content_type: string
-	status: string
-	bit_flags: number
-	did_report_as_spam: boolean
-	share_enabled: boolean
 	user: GenericUser & {
 		fbid_v2: string
 	}
-	is_covered: boolean
-	is_ranked_comment: boolean
-	media_id: string
-	has_translation?: boolean
-	private_reply_status: number
+	pk: string
 }
 
 export interface Reel {
-	id: `${number}`
-	expiring_at: number
-	has_pride_media: boolean
 	latest_reel_media: number
+	has_pride_media: boolean
+	expiring_at: number
+	__typename: "GraphReel"
+	owner: ReelOwner
 	seen: number | null
 	user: ReelUser
-	owner: ReelOwner
-	__typename: "GraphReel"
+	id: `${number}`
 }
 
 export interface ReelChainNode {
-	id: `${number}`
-	blocked_by_viewer: boolean
-	restricted_by_viewer: boolean
-	followed_by_viewer: boolean
-	follows_viewer: boolean
-	full_name: string
-	has_blocked_viewer: boolean
 	has_requested_viewer: boolean
-	is_private: boolean
-	is_verified: boolean
-	profile_pic_url: string
+	restricted_by_viewer: boolean
 	requested_by_viewer: boolean
+	followed_by_viewer: boolean
+	has_blocked_viewer: boolean
+	blocked_by_viewer: boolean
+	profile_pic_url: string
+	follows_viewer: boolean
+	is_verified: boolean
+	is_private: boolean
+	full_name: string
 	username: string
+	id: `${number}`
 }
 
 export interface ReelUser extends Pick<Partial<HighlightUser>, "pk" | "is_private" | "interop_messaging_user_fbid"> {
-	id: string | null
 	profile_pic_url: string | null
 	username: string | null
+	id: string | null
 }
 
 export interface ReelOwner extends ReelUser {
@@ -447,6 +448,10 @@ export interface ReelOwner extends ReelUser {
 }
 
 export interface QueryHighlightsAPIResponse {
+	extensions: {
+		is_final: boolean
+	}
+	status: APIStatus
 	data: {
 		highlights: {
 			edges: {
@@ -473,41 +478,87 @@ export interface QueryHighlightsAPIResponse {
 			}
 		}
 	}
-	extensions: {
-		is_final: boolean
-	}
-	status: APIStatus
 }
 
 export interface GraphTimelineMedia {
-	pk: string
-	id: string
-	code: string
-	ad_id: null
-	boosted_status: null
+	main_feed_carousel_starting_media_id: null
+	profile_grid_thumbnail_fitting_style: string
+	commenting_disabled_for_viewer: null
+	open_carousel_submission_state: null
+	like_and_view_counts_disabled: boolean
 	boost_unavailable_identifier: null
-	boost_unavailable_reason: null
-	caption: Caption | null
-	caption_is_edited: boolean
-	feed_demotion_control: null
+	hidden_likes_string_variant: number
 	feed_recs_demotion_control: null
-	taken_at: number
-	inventory_source: null
-	video_versions?: VideoVersion[]
-	is_dash_eligible: number
+	invited_coauthor_producers: any[]
+	can_see_insights_as_brand: boolean
+	ig_media_sharing_disabled: boolean
+	wearable_attribution_info: null
+	boost_unavailable_reason: null
+	timeline_pinned_user_ids: string[]
+	all_previous_submitters: null
+	clips_attribution_info: null
+	organic_tracking_token: string
+	accessibility_caption?: string | null
+	feed_demotion_control: null
+	sharing_friction_info: FeedItem["sharing_friction_info"]
+	carousel_media_count?: FeedItem["carousel_media_count"]
+	saved_collection_ids: null
+	facepile_top_likers: any[]
+	follow_hashtag_info: null
+	is_paid_partnership: boolean
+	media_cropping_info?: FeedItem["media_cropping_info"]
 	number_of_qualities: number
 	video_dash_manifest?: string
+	can_viewer_reshare: boolean
+	carousel_parent_id: null
+	coauthor_producers?: FeedItem["coauthor_producers"]
+	crosspost_metadata: {
+		is_feedback_aggregated: null
+	}
+	logging_info_token: null
+	media_overlay_info: null
+	previous_submitter: null
+	caption_is_edited: boolean
+	comments_disabled?: FeedItem["comments_disabled"]
+	has_viewer_saved?: boolean
+	inventory_source: null
+	is_dash_eligible: number
 	image_versions2: FeedItem["image_versions2"]
-	sharing_friction_info: FeedItem["sharing_friction_info"]
-	is_paid_partnership: boolean
-	sponsor_tags: null
-	affiliate_info: null
 	original_height?: number
+	affiliate_info: null
+	boosted_status: null
+	carousel_media?: FeedItem["carousel_media"]
+	clips_metadata: FeedItem["clips_metadata"]
 	original_width?: number
-	organic_tracking_token: string
+	social_context: null
+	upcoming_event: null
+	video_versions?: VideoVersion[]
+	comment_count: number
+	fb_like_count: null
+	photo_of_you?: boolean
+	product_type: FeedItem["product_type"]
+	sponsor_tags: null
+	can_reshare: null
+	display_uri: null
+	__typename: string
+	like_count: number
+	thumbnails: null
+	top_likers: any[]
+	view_count?: number
+	has_audio?: boolean
+	has_liked: boolean
 	story_cta: null
-	link: null
-	user: FeedItem["user"]
+	audience: null
+	comments?: FeedItem["comments"]
+	headline: null
+	location?: FeedItem["location"]
+	taken_at: number
+	usertags?: FeedItem["usertags"]
+	caption: Caption | null
+	explore: null
+	is_seen: null
+	preview: null
+	ad_id: null
 	group: null
 	owner: {
 		pk: string
@@ -532,84 +583,15 @@ export interface GraphTimelineMedia {
 		is_private: boolean
 		__typename: string
 	}
-	coauthor_producers?: FeedItem["coauthor_producers"]
-	invited_coauthor_producers: any[]
-	follow_hashtag_info: null
 	title: null
-	comment_count: number
-	comments_disabled?: FeedItem["comments_disabled"]
-	commenting_disabled_for_viewer: null
-	like_and_view_counts_disabled: boolean
-	has_liked: boolean
-	top_likers: any[]
-	facepile_top_likers: any[]
-	like_count: number
-	preview: null
-	can_see_insights_as_brand: boolean
-	social_context: null
-	view_count?: number
-	can_reshare: null
-	can_viewer_reshare: boolean
-	ig_media_sharing_disabled: boolean
-	photo_of_you?: boolean
-	product_type: FeedItem["product_type"]
-	usertags?: FeedItem["usertags"]
-	media_overlay_info: null
-	carousel_parent_id: null
-	carousel_media_count?: FeedItem["carousel_media_count"]
-	carousel_media?: FeedItem["carousel_media"]
-	location?: FeedItem["location"]
-	has_audio?: boolean
-	clips_metadata: FeedItem["clips_metadata"]
-	clips_attribution_info: null
-	wearable_attribution_info: null
-	accessibility_caption?: string | null
-	audience: null
-	display_uri: null
-	media_cropping_info?: FeedItem["media_cropping_info"]
-	profile_grid_thumbnail_fitting_style: string
-	thumbnails: null
-	timeline_pinned_user_ids: string[]
-	upcoming_event: null
-	logging_info_token: null
-	explore: null
-	main_feed_carousel_starting_media_id: null
-	is_seen: null
-	open_carousel_submission_state: null
-	previous_submitter: null
-	all_previous_submitters: null
-	headline: null
-	comments?: FeedItem["comments"]
-	hidden_likes_string_variant: number
-	fb_like_count: null
-	crosspost_metadata: {
-		is_feedback_aggregated: null
-	}
-	saved_collection_ids: null
-	has_viewer_saved?: boolean
-	__typename: string
+	code: string
+	link: null
+	user: FeedItem["user"]
+	id: string
+	pk: string
 }
 
 export interface QueryTimelineAPIResponse {
-	data: {
-		xdt_api__v1__feed__user_timeline_graphql_connection: {
-			page_info: {
-				start_cursor: string | null
-				end_cursor: string
-				has_previous_page: boolean
-				has_next_page: boolean
-			}
-			edges: {
-				node: GraphTimelineMedia
-				cursor: string
-			}[]
-		}
-		xdt_viewer: {
-			user: {
-				id: string
-			}
-		}
-	}
 	extensions: {
 		is_final: boolean
 		all_video_dash_prefetch_representations: {
@@ -637,9 +619,31 @@ export interface QueryTimelineAPIResponse {
 		}
 	}
 	status: APIStatus
+	data: {
+		xdt_api__v1__feed__user_timeline_graphql_connection: {
+			page_info: {
+				start_cursor: string | null
+				end_cursor: string
+				has_previous_page: boolean
+				has_next_page: boolean
+			}
+			edges: {
+				node: GraphTimelineMedia
+				cursor: string
+			}[]
+		}
+		xdt_viewer: {
+			user: {
+				id: string
+			}
+		}
+	}
 }
 
 export interface QueryUserAPIResponse {
+	extensions: {
+		is_final: boolean
+	}
 	data?: {
 		user: {
 			biography: string
@@ -730,9 +734,6 @@ export interface QueryUserAPIResponse {
 			}
 		}
 	}
-	extensions: {
-		is_final: boolean
-	}
 }
 
 export interface FacebookAccountAPIResponse {
@@ -743,8 +744,8 @@ export interface FacebookAccountAPIResponse {
 		sso_login_available: boolean
 		is_sso_enabled: boolean
 	}
-	status: APIStatus
 	message?: string
+	status: APIStatus
 }
 
 export type ReplyTypes = "story_selfie_reply" | "story_remix_reply"
@@ -756,10 +757,10 @@ export interface HighlightCoverMedia {
 	cropped_image_version: ImageVersion & {
 		scans_profile: string
 	}
-	crop_rect: [number, number, number, number]
-	media_id: string
 	full_image_version: any
+	crop_rect: [number, number, number, number]
 	upload_id: any
+	media_id: string
 }
 
 export interface HighlightUser extends Omit<GenericUser, "profile_grid_display_type" | "profile_pic_id" | "full_name" | "pk_id"> {
@@ -768,108 +769,112 @@ export interface HighlightUser extends Omit<GenericUser, "profile_grid_display_t
 }
 
 interface ReelMedia<T extends string = HighlightId> {
-	id: T
-	strong_id__: T
-	latest_reel_media: number
-	seen: boolean | null
-	can_reply: boolean
-	can_gif_quick_reply: boolean
-	can_reshare: boolean
-	can_react_with_avatar: boolean
-	reel_type: "highlight_reel"
+	should_treat_link_sticker_as_cta: any
 	ad_expiry_timestamp_in_millis: any
 	is_cta_sticker_available: any
-	app_sticker_info: any
-	should_treat_link_sticker_as_cta: any
-	cover_media: HighlightCoverMedia[]
-	user: HighlightUser[]
-	items: FeedItem[]
-	title: string
-	created_at: number
-	is_pinned_highlight: boolean
-	prefetch_count: number
-	media_count: number
-	media_ids: string[]
-	is_cacheable: boolean
+	can_react_with_avatar: boolean
 	is_converted_to_clips: boolean
 	disabled_reply_types: ReplyTypes[]
+	can_gif_quick_reply: boolean
 	highlight_reel_type: string
+	is_pinned_highlight: boolean
+	latest_reel_media: number
+	app_sticker_info: any
+	prefetch_count: number
+	is_cacheable: boolean
+	can_reshare: boolean
+	cover_media: HighlightCoverMedia[]
+	media_count: number
+	strong_id__: T
+	created_at: number
+	can_reply: boolean
+	media_ids: string[]
+	reel_type: "highlight_reel"
+	items: FeedItem[]
+	title: string
+	seen: boolean | null
+	user: HighlightUser[]
+	id: T
 }
 
 interface GraphReelsMedia {
-	preview: null
-	product_type: "story"
+	text_post_share_to_ig_story_stickers: null
+	visual_comment_reply_sticker_info: null
+	boost_unavailable_identifier: null
 	reshared_story_media_author: null
+	can_see_insights_as_brand: boolean
+	ig_media_sharing_disabled: boolean
+	boost_unavailable_reason: null
+	organic_tracking_token: string
+	accessibility_caption: string
 	sharing_friction_info: {
 		bloks_app_url: null
 		should_have_sharing_friction: boolean
 	}
-	sponsor_tags: null
 	story_app_attribution: null
-	story_bloks_stickers: null
-	story_countdowns: null
-	story_cta: null
-	story_feed_media: null
-	story_hashtags: null
-	story_link_stickers: null
-	story_locations: null
-	story_music_stickers: null
-	story_questions: null
-	story_sliders: null
-	taken_at: number
-	text_post_share_to_ig_story_stickers: null
-	video_dash_manifest: null
-	video_duration: null
-	video_versions: null
-	viewer_count: null
-	viewers: null
-	visual_comment_reply_sticker_info: null
-	accessibility_caption: string
-	audience: null | "besties"
-	boost_unavailable_identifier: null
-	boost_unavailable_reason: null
-	boosted_status: null
-	can_see_insights_as_brand: boolean
-	can_viewer_reshare: null
-	carousel_media: null
 	carousel_media_count: null
-	expiring_at: number
-	has_audio: null
-	has_liked: boolean
-	has_translation: boolean
-	ig_media_sharing_disabled: boolean
+	story_bloks_stickers: null
+	story_music_stickers: null
+	is_paid_partnership: boolean
+	number_of_qualities: null
+	story_link_stickers: null
+	video_dash_manifest: null
+	can_viewer_reshare: null
+	media_overlay_info: null
 	inventory_source: null
 	is_dash_eligible: null
-	is_paid_partnership: boolean
-	media_overlay_info: null
-	media_type: number
-	number_of_qualities: null
-	organic_tracking_token: string
-	original_height: number
-	original_width: number
-	pk: `${number}`
-	user: ReelUser
+	story_countdowns: null
+	story_feed_media: null
+	has_translation: boolean
 	image_versions2: {
 		candidates: ImageVersion[]
 	}
+	original_height: number
+	story_locations: null
+	story_questions: null
+	boosted_status: null
+	carousel_media: null
+	original_width: number
+	story_hashtags: null
+	video_duration: null
+	video_versions: null
+	story_sliders: null
+	product_type: "story"
+	sponsor_tags: null
+	viewer_count: null
+	expiring_at: number
+	media_type: number
+	has_audio: null
+	has_liked: boolean
+	story_cta: null
+	audience: null | "besties"
+	taken_at: number
+	preview: null
+	viewers: null
+	user: ReelUser
+	pk: `${number}`
 }
 
 export interface GraphHighlightsMedia extends GraphReelsMedia {
-	id: string
-	can_reply: boolean
 	can_reshare: boolean
 	__typename: "XDTMediaDict"
+	can_reply: boolean
+	id: string
 }
 
 export interface GraphReelUser {
+	profile_pic_url: null | string
+	is_private: false
+	username: null | string
 	id: null | string
 	pk: `${number}`
-	profile_pic_url: null | string
-	username: null | string
-	is_private: false
 }
 
 export interface HighlightsAPIResponse {
+	extensions: {
+		is_final: boolean
+	}
+	status: APIStatus
 	data: {
 		xdt_api__v1__feed__reels_media__connection: {
 			edges: [{
@@ -898,18 +903,14 @@ export interface HighlightsAPIResponse {
 			}
 		}
 	}
-	extensions: {
-		is_final: boolean
-	}
-	status: APIStatus
 }
 
 export interface StoriesAPIResponse {
+	reels_media?: ReelMedia<StoryId>[]
+	status: APIStatus
 	reels: {
 		[storyId: StoryId]: ReelMedia<StoryId>
 	}
-	reels_media?: ReelMedia<StoryId>[]
-	status: APIStatus
 }
 
 export interface GraphAPIResponseError {
@@ -918,6 +919,6 @@ export interface GraphAPIResponseError {
 		severity: string
 		extensions: any
 	}[]
-	data: null
 	status: "ok"
+	data: null
 }

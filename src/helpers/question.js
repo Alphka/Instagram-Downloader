@@ -4,7 +4,7 @@ import { createInterface } from "node:readline"
  * @param {string} question
  * @returns {Promise<string>}
  */
-export default function Question(question){
+export default function question(question){
 	const readline = createInterface({
 		input: process.stdin,
 		output: process.stdout

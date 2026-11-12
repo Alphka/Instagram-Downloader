@@ -1,26 +1,26 @@
-import { existsSync, readFileSync, writeFileSync, createWriteStream, createReadStream } from "node:fs"
-import { mkdir, writeFile, utimes, access, constants } from "node:fs/promises"
-import { BASE_URL, API_QUERY, API_REELS } from "./config.js"
+import { createReadStream, createWriteStream, existsSync, readFileSync, writeFileSync } from "node:fs"
+import { access, constants, mkdir, utimes, writeFile } from "node:fs/promises"
+import { API_QUERY, API_REELS, BASE_URL } from "./config.js"
 import { join, parse } from "node:path"
 import { PassThrough } from "node:stream"
 import { spawn } from "cross-spawn"
 import axios, { AxiosHeaders } from "axios"
-import GetCorrectContent from "./helpers/GetCorrectContent.js"
-import SanitizeFilename from "./helpers/SanitizeFilename.js"
-import ValidateUsername from "./helpers/ValidateUsername.js"
-import FindRegexArray from "./helpers/FindRegexArray.js"
-import GetURLFilename from "./helpers/GetURLFilename.js"
-import SplitPNGFrames from "./helpers/SplitPNGFrames.js"
-import IsAbsoluteURL from "./helpers/IsAbsoluteURL.js"
+import getCorrectContent from "./helpers/getCorrectContent.js"
+import sanitizeFilename from "./helpers/sanitizeFilename.js"
+import validateUsername from "./helpers/validateUsername.js"
+import findRegexArray from "./helpers/findRegexArray.js"
+import getURLFilename from "./helpers/getURLFilename.js"
+import splitPNGFrames from "./helpers/splitPNGFrames.js"
+import isAbsoluteURL from "./helpers/isAbsoluteURL.js"
+import debugLog from "./helpers/debugLog.js"
 import isNumber from "./helpers/isNumber.js"
-import Debug from "./helpers/Debug.js"
 import https from "node:https"
 import Queue from "./Queue.js"
 import sharp from "sharp"
 import which from "which"
 import http from "node:http"
 import mime from "mime"
-import Log from "./helpers/Log.js"
+import log from "./helpers/log.js"
 
 const httpAgent = new http.Agent({ keepAlive: true })
 const httpsAgent = new https.Agent({ keepAlive: true })
@@ -38,12 +38,12 @@ const api = axios.create({
 
 api.interceptors.request.use((request) => {
 	if(api.enableRequestLogs){
-		Debug(`Starting request: ${request.url}`)
+		debugLog(`Starting request: ${request.url}`)
 	}
 
-	const isAbsoluteURL = request.url ? IsAbsoluteURL(request.url) : false
+	const requestUrlIsAbsolute = request.url && isAbsoluteURL(request.url)
 
-	if(isAbsoluteURL){
+	if(requestUrlIsAbsolute){
 		const url = new URL(/** @type {string} */ (request.url))
 
 		if(!request.headers.has("Origin")) request.headers.set("Origin", url.origin)
@@ -125,14 +125,14 @@ export default class Downloader {
 				const username = this.usernames[index]
 
 				try{
-					ValidateUsername(username)
+					validateUsername(username)
 				}catch(error){
-					Log(new Error(/** @type {string} */ (error)))
+					log(new Error(/** @type {string} */ (error)))
 					this.usernames.splice(index, 1)
 				}
 			}
 		}else{
-			ValidateUsername(usernames)
+			validateUsername(usernames)
 			this.usernames = [usernames]
 		}
 
@@ -157,7 +157,7 @@ export default class Downloader {
 
 					envCookiesObject = /** @type {Record<string, string>} */ (result)
 				}catch(cause){
-					Log(new Error("Error parsing COOKIES environment variable", { cause }))
+					log(new Error("Error parsing COOKIES environment variable", { cause }))
 				}
 			}
 
@@ -296,7 +296,7 @@ export default class Downloader {
 		debug,
 		limit
 	}){
-		Log("Initializing")
+		log("Initializing")
 
 		this.debug = debug
 		this.flatDir = flatDir
@@ -321,19 +321,19 @@ export default class Downloader {
 		for(const username of this.usernames){
 			const userId = await this.GetUserId(username)
 
-			if(this.debug) Debug(`User '${username}' has ID: ${userId}`)
+			if(this.debug) debugLog(`User '${username}' has ID: ${userId}`)
 
 			try{
 				if(!userId) throw new Error(`Failed to get user ID: ${username}`)
 
 				// TODO: Check whether the account is private and logged in user has no access
 			}catch(error){
-				Log(error)
+				log(error)
 				errored++
 				continue
 			}
 
-			Log(`Downloading contents from user: ${username}, id: ${userId}`)
+			log(`Downloading contents from user: ${username}, id: ${userId}`)
 
 			const folder = join(output, username)
 
@@ -349,7 +349,7 @@ export default class Downloader {
 				if(result.status === "rejected"){
 					const { reason } = result
 					if(reason instanceof Error) reason.stack = `Failed to download user's content: ${username}`
-					Log(reason)
+					log(reason)
 					resultsErrored++
 				}
 			}
@@ -388,9 +388,9 @@ export default class Downloader {
 				maxRedirects: 0
 			})
 
-			return FindRegexArray(data, userIdRegexArray) || null
+			return findRegexArray(data, userIdRegexArray) || null
 		}catch(error){
-			if(this.debug) Debug(error)
+			if(this.debug) debugLog(error)
 			throw new Error(`Failed to get user ID (${username})`, { cause: error })
 		}
 	}
@@ -526,7 +526,7 @@ export default class Downloader {
 			throw new Error(`Error downloading highlights (${errors[0].severity})`)
 		}
 
-		if(this.debug) Debug("GetHighlightsContents:", JSON.stringify(feed, undefined, 2))
+		if(this.debug) debugLog("GetHighlightsContents:", JSON.stringify(feed, undefined, 2))
 
 		return feed.edges.map(({ node }) => node)
 	}
@@ -552,7 +552,7 @@ export default class Downloader {
 		if(typeof response.data === "object"){
 			const { reels, reels_media } = response.data
 
-			if(this.debug) Debug("GetStories:", JSON.stringify(response.data, undefined, 2))
+			if(this.debug) debugLog("GetStories:", JSON.stringify(response.data, undefined, 2))
 
 			return reels_media?.length ? reels[userId] : null
 		}
@@ -589,9 +589,9 @@ export default class Downloader {
 			for(const { id, items, title } of highlightsContents){
 				if(count > limit) throw new Error("Unexpected error")
 
-				Log(`Downloading highlight: '${title}' (${id.substring(id.indexOf(":") + 1)})`)
+				log(`Downloading highlight: '${title}' (${id.substring(id.indexOf(":") + 1)})`)
 
-				const targetDir = this.flatDir ? folder : join(folder, "highlights", SanitizeFilename(title))
+				const targetDir = this.flatDir ? folder : join(folder, "highlights", sanitizeFilename(title))
 
 				if(items.length){
 					await mkdir(targetDir, { recursive: true })
@@ -612,8 +612,8 @@ export default class Downloader {
 
 				// Might not download cover if limit is set
 				if(shouldDownloadCover && coverUrl && !urls.has(coverUrl) && !(count === limit || limited)){
-					const coverFilename = GetURLFilename(coverUrl)
-					const filenames = Array.from(urls).map(GetURLFilename)
+					const coverFilename = getURLFilename(coverUrl)
+					const filenames = Array.from(urls).map(getURLFilename)
 
 					if(!filenames.includes(coverFilename)){
 						count++
@@ -621,7 +621,7 @@ export default class Downloader {
 						try{
 							await this.Download(coverUrl, targetDir, new Date)
 						}catch(error){
-							Log(error)
+							log(error)
 						}
 					}
 				}
@@ -631,8 +631,8 @@ export default class Downloader {
 		}
 
 		if(hasHighlights){
-			if(count === 0) Log("No content found in the highlights")
-		}else Log("No highlights found")
+			if(count === 0) log("No content found in the highlights")
+		}else log("No highlights found")
 	}
 	/**
 	 * @param {string} userId
@@ -644,11 +644,11 @@ export default class Downloader {
 		const results = await this.GetStories(/** @type {`${number}`} */ (userId), username)
 
 		// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-		if(!results?.items?.length) return Log("No stories found")
+		if(!results?.items?.length) return log("No stories found")
 
 		const { items: stories } = results
 
-		Log("Downloading stories")
+		log("Downloading stories")
 
 		const targetDir = this.flatDir ? folder : join(folder, "stories")
 
@@ -685,7 +685,7 @@ export default class Downloader {
 			if(first){
 				first = false
 
-				if(edges.length) Log("Downloading timeline")
+				if(edges.length) log("Downloading timeline")
 				else break
 			}
 
@@ -704,7 +704,7 @@ export default class Downloader {
 			lastId = page_info.end_cursor
 		}
 
-		if(count === 0) Log("No content found in timeline")
+		if(count === 0) log("No content found in timeline")
 	}
 	/**
 	 * @param {(import("./typings/api.js").FeedItem | import("./typings/api.js").GraphTimelineMedia | import("./typings/api.js").GraphHighlightsMedia | import("./typings/api.js").GraphReelsMedia)[]} items
@@ -739,7 +739,7 @@ export default class Downloader {
 		 * @param {Date} date
 		 * @param {string} folder
 		 */
-		const QueueItemContentDownload = async (item, date, folder) => {
+		const queueItemContentDownload = async (item, date, folder) => {
 			if(ffmpegPath === undefined){
 				ffmpegPath = await which("ffmpeg", { nothrow: true })
 			}
@@ -748,11 +748,11 @@ export default class Downloader {
 
 			if(shouldDownloadStaticVideo){
 				try{
-					const imagePath = join(folder, `${parse(GetURLFilename(item.image_versions2.candidates[0].url)).name}_static.jpg`)
+					const imagePath = join(folder, `${parse(getURLFilename(item.image_versions2.candidates[0].url)).name}_static.jpg`)
 
 					if(!(await exists(imagePath))){
 						const videoURL = /** @type {import("./typings/api.js").VideoVersion[]} */ (item.video_versions)[0].url
-						const videoFilename = GetURLFilename(videoURL)
+						const videoFilename = getURLFilename(videoURL)
 						const videoPath = join(folder, videoFilename)
 
 						// Avoid multiple requests to download video
@@ -852,7 +852,7 @@ export default class Downloader {
 									if(code !== 0) return
 
 									const framesBuffer = Buffer.concat(framesChunks)
-									const frames = SplitPNGFrames(framesBuffer)
+									const frames = splitPNGFrames(framesBuffer)
 										.sort((a, b) => b.byteLength - a.byteLength)
 
 									if(frames.length){
@@ -873,12 +873,12 @@ export default class Downloader {
 						})
 					}
 				}catch(error){
-					Log(new Error("Failed to extract static video frame", { cause: error }))
+					log(new Error("Failed to extract static video frame", { cause: error }))
 				}
 			}
 
 			for(const url of [
-				GetCorrectContent(item)[0].url,
+				getCorrectContent(item)[0].url,
 				withThumbs && !shouldDownloadStaticVideo && item.video_versions?.[0] && item.image_versions2.candidates[0].url
 			].filter(Boolean)){
 				urls.set(url, date)
@@ -893,14 +893,14 @@ export default class Downloader {
 		 * @param {Date} date
 		 * @param {string} folder
 		 */
-		async function QueueCarouselDownload(carousel_media, date, folder){
+		async function queueCarouselDownload(carousel_media, date, folder){
 			for(const media of carousel_media){
 				if(shouldLimit && data.count >= data.limit){
 					limited = true
 					break
 				}
 
-				await QueueItemContentDownload(media, date, folder)
+				await queueItemContentDownload(media, date, folder)
 			}
 		}
 
@@ -921,7 +921,7 @@ export default class Downloader {
 					await mkdir(target_dir, { recursive: true })
 				}
 
-				await QueueCarouselDownload(carousel_media, date, target_dir)
+				await queueCarouselDownload(carousel_media, date, target_dir)
 
 				// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
 				if(limited) break
@@ -929,12 +929,12 @@ export default class Downloader {
 				continue
 			}
 
-			await QueueItemContentDownload(item, date, folder)
+			await queueItemContentDownload(item, date, folder)
 		}
 
 		await Promise.all(Array.from(urls, async ([url, date]) => {
 			try{
-				const filename = GetURLFilename(url)
+				const filename = getURLFilename(url)
 
 				await this.Download(url, folders.get(url) || folder, date, filename, {
 					headers: {
@@ -963,7 +963,7 @@ export default class Downloader {
 					}
 				})
 			}catch(error){
-				Log(error instanceof Error ? error : new Error(String(error)))
+				log(error instanceof Error ? error : new Error(String(error)))
 				urls.delete(url)
 			}
 		}))
@@ -982,7 +982,7 @@ export default class Downloader {
 	 * @returns {Promise<string | undefined>}
 	 */
 	async Download(url, folder, date = new Date, filename = "", config = {}){
-		if(!filename) filename = GetURLFilename(url)
+		if(!filename) filename = getURLFilename(url)
 
 		const { name, ext } = parse(filename)
 
@@ -1003,7 +1003,7 @@ export default class Downloader {
 			const { data, status } = response
 
 			if(status < 200 || status >= 300){
-				Log(new Error(`Request to media ${filename} failed with status ${status}`))
+				log(new Error(`Request to media ${filename} failed with status ${status}`))
 				return
 			}
 
@@ -1155,7 +1155,7 @@ export default class Downloader {
 
 			stream.on("error", (/** @type {NodeJS.ErrnoException} */ err) => {
 				if(err.code === "ERR_STREAM_DESTROYED"){
-					if(this.debug) Debug("CheckServerConfig: ERR_STREAM_DESTROYED")
+					if(this.debug) debugLog("CheckServerConfig: ERR_STREAM_DESTROYED")
 					resolve()
 					return
 				}

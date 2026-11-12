@@ -1,21 +1,21 @@
 export interface Config {
+	fb_dtsg?: string
+	app_id?: string
 	cookie: {
 		[key: string]: string
 	}
-	app_id?: string
-	fb_dtsg?: string
 }
 
 export interface Options {
-	debug: boolean
-	force: boolean
-	queue: 12 | string
-	limit?: string
-	hcover: boolean
-	output?: string
+	highlights: boolean
+	withThumbs: boolean
+	timeline: boolean
 	flatDir: boolean
 	stories: boolean
-	timeline: boolean
-	withThumbs: boolean
-	highlights: boolean
+	hcover: boolean
+	output?: string
+	debug: boolean
+	force: boolean
+	limit?: string
+	queue: 12 | string
 }

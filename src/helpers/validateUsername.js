@@ -1,5 +1,5 @@
 /** @param {string} username */
-export default function ValidateUsername(username){
+export default function validateUsername(username){
 	const throwError = () => {
 		throw `Invalid username: ${username}`
 	}

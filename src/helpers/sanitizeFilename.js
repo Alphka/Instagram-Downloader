@@ -27,7 +27,7 @@ const reservedWindowsNames = new Set([
 ])
 
 /** @param {string} name */
-export default function SanitizeFilename(name){
+export default function sanitizeFilename(name){
 	let sanitized = name.replace(illegalCharPattern, "_").replace(/^[.\s]+|[.\s]+$/g, "")
 
 	const dotIndex = sanitized.indexOf(".")

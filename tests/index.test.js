@@ -1,9 +1,10 @@
+// cspell:ignore instagraaaaaaaaaaaaaaaaaaaaaaam
 import { mkdir, readdir, rm } from "node:fs/promises"
 import { existsSync } from "node:fs"
 import { join } from "node:path"
 import { test } from "node:test"
-import GetOutputDirectory from "../src/helpers/GetOutputDirectory.js"
-import ValidateUsername from "../src/helpers/ValidateUsername.js"
+import getOutputDirectory from "../src/helpers/getOutputDirectory.js"
+import validateUsername from "../src/helpers/validateUsername.js"
 import Downloader from "../src/Downloader.js"
 import assert from "node:assert"
 
@@ -30,23 +31,23 @@ if(!COOKIES && !hasConfigFile){
 
 test("Username validation", (t) => {
 	t.test("should throw with invalid usernames", () => {
-		assert.throws(() => ValidateUsername("instagram-"), "hyphens are not allowed")
-		assert.throws(() => ValidateUsername("instagram/"), "slashes are not allowed")
-		assert.throws(() => ValidateUsername("@instagram"), "symbols are not allowed")
-		assert.throws(() => ValidateUsername("instagram "), "trailing spaces are not allowed")
-		assert.throws(() => ValidateUsername(" instagram"), "trailing spaces are not allowed")
-		assert.throws(() => ValidateUsername("instagram."), "trailing dots are not allowed")
-		assert.throws(() => ValidateUsername(".instagram"), "trailing dots are not allowed")
-		assert.throws(() => ValidateUsername("instagr..am"), "two or more consecutive dots are not allowed")
-		assert.throws(() => ValidateUsername("instagr...am"), "two or more consecutive dots are not allowed")
-		assert.throws(() => ValidateUsername("instagraaaaaaaaaaaaaaaaaaaaaaam"), "the length must be between 1 and 64 characters")
+		assert.throws(() => validateUsername("instagram-"), "hyphens are not allowed")
+		assert.throws(() => validateUsername("instagram/"), "slashes are not allowed")
+		assert.throws(() => validateUsername("@instagram"), "symbols are not allowed")
+		assert.throws(() => validateUsername("instagram "), "trailing spaces are not allowed")
+		assert.throws(() => validateUsername(" instagram"), "trailing spaces are not allowed")
+		assert.throws(() => validateUsername("instagram."), "trailing dots are not allowed")
+		assert.throws(() => validateUsername(".instagram"), "trailing dots are not allowed")
+		assert.throws(() => validateUsername("instagr..am"), "two or more consecutive dots are not allowed")
+		assert.throws(() => validateUsername("instagr...am"), "two or more consecutive dots are not allowed")
+		assert.throws(() => validateUsername("instagraaaaaaaaaaaaaaaaaaaaaaam"), "the length must be between 1 and 64 characters")
 	})
 
 	t.test("should pass with valid usernames", () => {
-		assert.doesNotThrow(() => ValidateUsername("instagram"))
-		assert.doesNotThrow(() => ValidateUsername("instagram_"))
-		assert.doesNotThrow(() => ValidateUsername("_instagram"))
-		assert.doesNotThrow(() => ValidateUsername("instagram.23"))
+		assert.doesNotThrow(() => validateUsername("instagram"))
+		assert.doesNotThrow(() => validateUsername("instagram_"))
+		assert.doesNotThrow(() => validateUsername("_instagram"))
+		assert.doesNotThrow(() => validateUsername("instagram.23"))
 	})
 })
 
@@ -104,7 +105,7 @@ test("Instagram API", async (t) => {
 		assert.strictEqual(userId, "25025320")
 	})
 
-	const folder = join(GetOutputDirectory(root, false), username)
+	const folder = join(getOutputDirectory(root, false), username)
 
 	await t.test("Download", async (t) => {
 		downloader.flatDir = true
