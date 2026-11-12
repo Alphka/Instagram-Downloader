@@ -74,8 +74,10 @@ ehthumbs.db
 # TypeScript
 *.tsbuildinfo
 
+# Local configuration
 config.json
-/test*.*
 
+# Local test files
+/test*.*
 tests/*
 !tests/index.test.js
