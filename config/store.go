@@ -9,7 +9,9 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 
+	"github.com/Alphka/Instagram-Downloader/log"
 	"github.com/zalando/go-keyring"
 	_ "modernc.org/sqlite"
 )
@@ -175,10 +177,32 @@ func BuildCookieHeader(cookies Cookies) string {
 	return strings.Join(parts, "; ")
 }
 
+var warnKeyringOnce sync.Once
+
+// readCredential returns the credential from the environment variable when it is set, and from the system keyring otherwise.
+func readCredential(name, environmentVariable string) string {
+	if value := os.Getenv(environmentVariable); value != "" {
+		return value
+	}
+
+	value, _ := keyring.Get(keyringService, name)
+
+	return value
+}
+
+// saveCredential stores the credential in the system keyring and warns once when there is no keyring available.
+func saveCredential(name, value string) {
+	if err := keyring.Set(keyringService, name, value); err != nil {
+		warnKeyringOnce.Do(func() {
+			log.Errorf("could not save the credentials in the system keyring (%v); set INSTADL_TOKEN, INSTADL_USERID and INSTADL_SESSIONID instead", err)
+		})
+	}
+}
+
 func (store *Store) InitializeCredentials(flagToken, flagSessionID, flagUserID string) error {
-	existingToken, _ := keyring.Get(keyringService, "csrftoken")
-	existingUserID, _ := keyring.Get(keyringService, "userid")
-	existingSessionID, _ := keyring.Get(keyringService, "sessionid")
+	existingToken := readCredential("csrftoken", "INSTADL_TOKEN")
+	existingUserID := readCredential("userid", "INSTADL_USERID")
+	existingSessionID := readCredential("sessionid", "INSTADL_SESSIONID")
 
 	finalToken := existingToken
 	if flagToken != "" {
@@ -205,15 +229,15 @@ func (store *Store) InitializeCredentials(flagToken, flagSessionID, flagUserID s
 	}
 
 	if flagToken != "" && flagToken != existingToken {
-		keyring.Set(keyringService, "csrftoken", finalToken)
+		saveCredential("csrftoken", finalToken)
 	}
 
 	if flagUserID != "" && flagUserID != existingUserID {
-		keyring.Set(keyringService, "userid", finalUserID)
+		saveCredential("userid", finalUserID)
 	}
 
 	if flagSessionID != "" && flagSessionID != existingSessionID {
-		keyring.Set(keyringService, "sessionid", finalSessionID)
+		saveCredential("sessionid", finalSessionID)
 	}
 
 	store.token = finalToken
@@ -238,14 +262,14 @@ func (store *Store) GetSessionID() string {
 func (store *Store) UpdateToken(token string) {
 	if token != "" && token != store.token {
 		store.token = token
-		keyring.Set(keyringService, "csrftoken", token)
+		saveCredential("csrftoken", token)
 	}
 }
 
 func (store *Store) UpdateUserID(userID string) {
 	if userID != "" && userID != store.userID {
 		store.userID = userID
-		keyring.Set(keyringService, "userid", userID)
+		saveCredential("userid", userID)
 	}
 }
 
@@ -255,5 +279,5 @@ func (store *Store) UpdateSessionID(sessionID string) {
 	}
 
 	store.sessionID = sessionID
-	keyring.Set(keyringService, "sessionid", sessionID)
+	saveCredential("sessionid", sessionID)
 }
