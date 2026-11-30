@@ -40,17 +40,19 @@
 
 ## Installation
 
-Download the archive for your system from the [latest release](https://github.com/Alphka/Instagram-Downloader/releases/latest)
-(Linux, macOS and Windows, on `amd64` and `arm64`), extract it and put the `instadl` executable in a folder that is in your `PATH`.
-The `checksums.txt` file of the release lists the SHA-256 of every archive.
+Download the executable for your system from the [latest release](https://github.com/Alphka/Instagram-Downloader/releases/latest)
+(`instadl_<version>_<os>_<arch>`, for Linux, macOS and Windows, on `amd64` and `arm64`), rename it to `instadl` (`instadl.exe` on
+Windows) and put it in a folder that is in your `PATH`. On Linux and macOS, make it executable with `chmod +x instadl`. The
+`checksums.txt` file of the release lists the SHA-256 of every executable.
 
 > [!NOTE]
-> The Windows executable is not signed with a code signing certificate, so Windows SmartScreen may warn before running it
-> (choose **More info** → **Run anyway** after checking the download as described below).
+> The executables are not signed with a code signing certificate. Windows SmartScreen may warn before running the `.exe`
+> (choose **More info** → **Run anyway**), and on macOS the quarantine flag of a downloaded file may block it (remove it with
+> `xattr -d com.apple.quarantine instadl`). Check the download as described below first.
 
 ### Verifying the download
 
-Check the archive against the checksums:
+Check the executable against the checksums:
 
 ```sh
 # Linux
@@ -58,16 +60,21 @@ sha256sum --ignore-missing -c checksums.txt
 
 # macOS
 shasum -a 256 --ignore-missing -c checksums.txt
+```
 
-# Windows PowerShell
-(Get-FileHash .instadl_<version>_windows_amd64.zip -Algorithm SHA256).Hash   # compare with the line in checksums.txt
+```powershell
+# Windows PowerShell: compare the hash with the line of the executable in checksums.txt
+(Get-FileHash .\instadl_<version>_windows_amd64.exe -Algorithm SHA256).Hash
 ```
 
 `checksums.txt` is signed by the release workflow with [cosign](https://github.com/sigstore/cosign) (keyless). To verify the
 signature, download `checksums.txt` and `checksums.txt.sigstore.json` and run:
 
 ```sh
-cosign verify-blob checksums.txt   --bundle checksums.txt.sigstore.json   --certificate-identity-regexp '^https://github.com/Alphka/Instagram-Downloader/.github/workflows/release.yml@refs/tags/v'   --certificate-oidc-issuer https://token.actions.githubusercontent.com
+cosign verify-blob checksums.txt \
+  --bundle checksums.txt.sigstore.json \
+  --certificate-identity-regexp '^https://github.com/Alphka/Instagram-Downloader/\.github/workflows/release\.yml@refs/tags/v' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
 Or build it from source with [Go](https://go.dev/dl/) (the minimum version is in [`go.mod`](go.mod)):
