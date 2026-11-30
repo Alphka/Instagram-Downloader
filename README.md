@@ -44,6 +44,32 @@ Download the archive for your system from the [latest release](https://github.co
 (Linux, macOS and Windows, on `amd64` and `arm64`), extract it and put the `instadl` executable in a folder that is in your `PATH`.
 The `checksums.txt` file of the release lists the SHA-256 of every archive.
 
+> [!NOTE]
+> The Windows executable is not signed with a code signing certificate, so Windows SmartScreen may warn before running it
+> (choose **More info** → **Run anyway** after checking the download as described below).
+
+### Verifying the download
+
+Check the archive against the checksums:
+
+```sh
+# Linux
+sha256sum --ignore-missing -c checksums.txt
+
+# macOS
+shasum -a 256 --ignore-missing -c checksums.txt
+
+# Windows PowerShell
+(Get-FileHash .instadl_<version>_windows_amd64.zip -Algorithm SHA256).Hash   # compare with the line in checksums.txt
+```
+
+`checksums.txt` is signed by the release workflow with [cosign](https://github.com/sigstore/cosign) (keyless). To verify the
+signature, download `checksums.txt` and `checksums.txt.sigstore.json` and run:
+
+```sh
+cosign verify-blob checksums.txt   --bundle checksums.txt.sigstore.json   --certificate-identity-regexp '^https://github.com/Alphka/Instagram-Downloader/.github/workflows/release.yml@refs/tags/v'   --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
 Or build it from source with [Go](https://go.dev/dl/) (the minimum version is in [`go.mod`](go.mod)):
 
 ```sh
@@ -71,6 +97,19 @@ instadl --set-token <csrftoken> --set-userid <ds_user_id> --set-sessionid <sessi
 The credentials are stored in the operating system's credential manager (Windows Credential Manager, macOS Keychain, or
 GNOME Keyring/KWallet on Linux) and reused on the next runs. If requests start failing after some time, the session may
 have expired: copy fresh values from the browser and run the command above again.
+
+### Without a credential manager
+
+On Linux without a desktop session (a server or a container) there is no GNOME Keyring or KWallet, so the credentials cannot
+be saved and the program warns about it. In that case set them as environment variables on every run instead:
+
+```sh
+export INSTADL_TOKEN=<csrftoken>
+export INSTADL_USERID=<ds_user_id>
+export INSTADL_SESSIONID=<sessionid>
+```
+
+The environment variables take priority over the saved credentials, and the `--set-*` flags take priority over both.
 
 ## Usage
 
@@ -100,11 +139,11 @@ instadl [flags] <username> [username...]
 ## Releases
 
 Releases are built by [GoReleaser](https://goreleaser.com) when a tag starting with `v` is pushed (see
-[`.goreleaser.yaml`](.goreleaser.yaml) and the [release workflow](.github/workflows/release.yml)). To try the build locally
-without publishing anything:
+[`.goreleaser.yaml`](.goreleaser.yaml) and the [release workflow](.github/workflows/release.yml)). The release is
+created as a draft, to be reviewed and published on GitHub. To try the build locally without publishing or signing anything:
 
 ```sh
-goreleaser release --snapshot --clean
+goreleaser release --snapshot --clean --skip=sign
 ```
 
 ## License
