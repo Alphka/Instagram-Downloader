@@ -38,6 +38,21 @@ archives:
 checksum:
   name_template: checksums.txt
 
+# Keyless signature of checksums.txt through the GitHub OIDC token (needs id-token: write).
+signs:
+  - cmd: cosign
+    signature: "${artifact}.sigstore.json"
+    args:
+      - sign-blob
+      - --yes
+      - --bundle=${signature}
+      - ${artifact}
+    artifacts: checksum
+
+# The first release stays as a draft to be reviewed before it is published.
+release:
+  draft: true
+
 changelog:
   sort: asc
   filters:
