@@ -59,6 +59,8 @@ func main() {
 				return err
 			}
 
+			log.Infof("Saving to: %s", outputDirectory)
+
 			store, err := config.OpenStore(configDirectory)
 			if err != nil {
 				return fmt.Errorf("opening config store: %w", err)
@@ -98,7 +100,7 @@ func main() {
 	}
 
 	flags := rootCommand.Flags()
-	flags.StringVarP(&outputFlag, "output", "o", "", "output directory")
+	flags.StringVarP(&outputFlag, "output", "o", "", outputUsage())
 	flags.StringVar(&setToken, "set-token", "", "set or overwrite authentication CSRF token")
 	flags.StringVar(&setUserID, "set-userid", "", "set or overwrite authentication user ID")
 	flags.StringVar(&setSessionID, "set-sessionid", "", "set or overwrite authentication session ID")
@@ -120,6 +122,16 @@ func main() {
 		log.Error(err)
 		os.Exit(1)
 	}
+}
+
+// outputUsage returns the help text of --output, including the directory used when the flag is not set.
+func outputUsage() string {
+	directory, err := config.DefaultOutputDirectory()
+	if err != nil {
+		return "output directory (default: <user config directory>/instadl/output)"
+	}
+
+	return "output directory (default: " + directory + ")"
 }
 
 func resolveOutputDirectory(outputFlag, configDirectory string, force bool) (string, error) {

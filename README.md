@@ -134,7 +134,7 @@ instadl [flags] <username> [username...]
       --no-highlights          skip highlights download
       --no-stories             skip stories download
       --no-timeline            skip timeline download
-  -o, --output string          output directory
+  -o, --output string          output directory (default: <user config directory>/instadl/output)
   -q, --queue int              number of concurrent downloads (default 12)
       --set-sessionid string   set or overwrite authentication session ID
       --set-token string       set or overwrite authentication CSRF token
@@ -142,6 +142,20 @@ instadl [flags] <username> [username...]
   -v, --version                version for instadl
       --with-thumbs            also download video thumbnails (requires ffmpeg in PATH for static video detection)
 ```
+
+## Output
+
+The files are saved in `<output>/<username>/`, in the `timeline`, `stories` and `highlights` folders (or directly in it with
+`--flat-dir`). Without `--output`, `<output>` is the `instadl/output` folder inside the user configuration directory, which is
+printed when the program starts:
+
+| System | Default output directory |
+| --- | --- |
+| Windows | `%AppData%instadloutput` |
+| Linux | `~/.config/instadl/output` (or `$XDG_CONFIG_HOME/instadl/output`) |
+| macOS | `~/Library/Application Support/instadl/output` |
+
+A relative `--output` is resolved from the current directory, and a folder that does not exist is only created with `--force`.
 
 ## Releases
 

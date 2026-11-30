@@ -47,6 +47,17 @@ func DefaultDirectory() (string, error) {
 	return appDir, nil
 }
 
+// DefaultOutputDirectory returns the directory used for the downloads when --output is not set.
+// Unlike DefaultDirectory, it does not create anything.
+func DefaultOutputDirectory() (string, error) {
+	configDir, err := os.UserConfigDir()
+	if err != nil {
+		return "", fmt.Errorf("getting user config directory: %w", err)
+	}
+
+	return filepath.Join(configDir, "instadl", "output"), nil
+}
+
 func OpenStore(directory string) (*Store, error) {
 	path := filepath.Join(directory, "instadl.db")
 

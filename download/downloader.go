@@ -202,6 +202,8 @@ func (downloader *Downloader) processUser(ctx context.Context, username string) 
 		return fmt.Errorf("all content downloads failed for user: %s", username)
 	}
 
+	log.Infof("Content of %s saved in: %s", username, userDirectory)
+
 	return nil
 }
 
