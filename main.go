@@ -14,7 +14,8 @@ import (
 	"github.com/spf13/cobra"
 )
 
-const version = "1.0.0"
+// version is set at build time by GoReleaser (-X main.version).
+var version = "dev"
 
 func main() {
 	var (
