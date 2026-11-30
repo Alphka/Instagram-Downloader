@@ -1,6 +1,7 @@
+// cspell:ignore Enabledrelayprovider
 import { createReadStream, createWriteStream, existsSync, readFileSync, writeFileSync } from "node:fs"
 import { access, constants, mkdir, utimes, writeFile } from "node:fs/promises"
-import { API_QUERY, API_REELS, BASE_URL } from "./config.js"
+import { API_QUERY, BASE_URL } from "./config.js"
 import { join, parse } from "node:path"
 import { PassThrough } from "node:stream"
 import { spawn } from "cross-spawn"
@@ -535,29 +536,42 @@ export default class Downloader {
 	 * @param {string} [username]
 	 */
 	async GetStories(userId, username){
-		/** @type {import("axios").AxiosResponse<import("./typings/api.js").StoriesAPIResponse>} */
-		const response = await this.Request(API_REELS, "GET", {
-			params: {
-				reel_ids: userId
-			},
+		const { fb_dtsg } = this.config
+		const friendlyName = "PolarisStoriesV3ReelPageStandaloneQuery"
+
+		/** @type {import("axios").AxiosResponse<import("./typings/api.js").QueryStoriesAPIResponse>} */
+		const response = await this.Request(API_QUERY, "POST", {
+			data: new URLSearchParams({
+				dpr: "1",
+				fb_dtsg: /** @type {string} */ (fb_dtsg),
+				fb_api_caller_class: "RelayModern",
+				fb_api_req_friendly_name: friendlyName,
+				variables: JSON.stringify({
+					reel_ids_arr: [userId],
+					__relay_internal__pv__PolarisCommunityNoteStoriesLabelEnabledrelayprovider: true
+				}),
+				server_timestamps: "true",
+				doc_id: "29170422829314651"
+			}),
 			headers: {
+				Accept: "*/*",
+				Priority: "u=1, i",
 				Referer: username ? this.GetUserProfileLink(username) : BASE_URL + "/",
-				"Sec-Fetch-Site": "same-origin",
+				"Content-Type": "application/x-www-form-urlencoded",
 				"Sec-Fetch-Dest": "empty",
-				"Sec-Fetch-Mode": "cors"
+				"Sec-Fetch-Mode": "cors",
+				"Sec-Fetch-Site": "same-origin",
+				"X-Fb-Friendly-Name": friendlyName,
+				"X-Root-Field-Name": "xdt_api__v1__feed__reels_media"
 			},
 			responseType: "json"
 		})
 
-		if(typeof response.data === "object"){
-			const { reels, reels_media } = response.data
+		if(this.debug) debugLog("GetStories:", JSON.stringify(response.data, undefined, 2))
 
-			if(this.debug) debugLog("GetStories:", JSON.stringify(response.data, undefined, 2))
+		const reelsMedia = response.data.data?.xdt_api__v1__feed__reels_media?.reels_media
 
-			return reels_media?.length ? reels[userId] : null
-		}
-
-		return null
+		return reelsMedia?.length ? reelsMedia.find(({ id }) => id === userId) ?? reelsMedia[0] : null
 	}
 	/**
 	 * @param {string} user_id

@@ -905,11 +905,12 @@ export interface HighlightsAPIResponse {
 	}
 }
 
-export interface StoriesAPIResponse {
-	reels_media?: ReelMedia<StoryId>[]
+export interface QueryStoriesAPIResponse {
 	status: APIStatus
-	reels: {
-		[storyId: StoryId]: ReelMedia<StoryId>
+	data?: {
+		xdt_api__v1__feed__reels_media?: {
+			reels_media: ReelMedia<StoryId>[]
+		}
 	}
 }
 
