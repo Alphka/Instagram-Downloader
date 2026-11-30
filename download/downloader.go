@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"math/rand/v2"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -32,6 +33,7 @@ type Options struct {
 	Debug                  bool
 	FlatDirectory          bool
 	WithThumbnails         bool
+	Proxy                  *url.URL // nil: use the proxy environment variables
 }
 
 // Downloader orchestrates fetching content for one or more Instagram users.
@@ -93,7 +95,7 @@ func NewDownloader(store *config.Store, options Options) (*Downloader, error) {
 	options.Usernames = validUsernames
 
 	queue := NewQueue(options.QueueSize)
-	apiClient := api.NewClient(store, options.Debug)
+	apiClient := api.NewClient(store, options.Debug, options.Proxy)
 	instagram := api.NewInstagram(apiClient, store, options.Debug)
 	fileDownloader := NewFileDownloader(apiClient, queue)
 

@@ -31,20 +31,36 @@ type Client struct {
 	debug      bool
 }
 
-func NewClient(store *config.Store, debug bool) *Client {
-	return &Client{
-		httpClient: &http.Client{
-			Timeout: time.Minute,
-			CheckRedirect: func(request *http.Request, via []*http.Request) error {
-				if debug {
-					log.Debug("Redirect intercepted: %s -> %s (via %d requests)", via[len(via)-1].URL.Path, request.URL.Path, len(via))
-				}
+// NewClient creates the HTTP client used for every request. When proxyURL is
+// not nil, all traffic goes through it; otherwise the proxy comes from the
+// HTTP_PROXY, HTTPS_PROXY and NO_PROXY environment variables (Go's default).
+func NewClient(store *config.Store, debug bool, proxyURL *url.URL) *Client {
+	httpClient := &http.Client{
+		Timeout: time.Minute,
+		CheckRedirect: func(request *http.Request, via []*http.Request) error {
+			if debug {
+				log.Debug("Redirect intercepted: %s -> %s (via %d requests)", via[len(via)-1].URL.Path, request.URL.Path, len(via))
+			}
 
-				return http.ErrUseLastResponse
-			},
+			return http.ErrUseLastResponse
 		},
-		store: store,
-		debug: debug,
+	}
+
+	if proxyURL != nil {
+		transport := http.DefaultTransport.(*http.Transport).Clone()
+		transport.Proxy = http.ProxyURL(proxyURL)
+		httpClient.Transport = transport
+
+		if debug {
+			// Only scheme and host: the URL may carry a username and a password.
+			log.Debug("Using proxy: %s://%s", proxyURL.Scheme, proxyURL.Host)
+		}
+	}
+
+	return &Client{
+		httpClient: httpClient,
+		store:      store,
+		debug:      debug,
 	}
 }
 

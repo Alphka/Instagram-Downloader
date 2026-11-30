@@ -135,6 +135,7 @@ instadl [flags] <username> [username...]
       --no-stories             skip stories download
       --no-timeline            skip timeline download
   -o, --output string          output directory (default: <user config directory>/instadl/output)
+      --proxy string           proxy for all requests: http, https, socks5 or socks5h URL (default: HTTP_PROXY/HTTPS_PROXY environment variables)
   -q, --queue int              number of concurrent downloads (default 12)
       --set-sessionid string   set or overwrite authentication session ID
       --set-token string       set or overwrite authentication CSRF token
@@ -142,6 +143,26 @@ instadl [flags] <username> [username...]
   -v, --version                version for instadl
       --with-thumbs            also download video thumbnails (requires ffmpeg in PATH for static video detection)
 ```
+
+## Proxy
+
+All requests (Instagram's API and the media downloads) can go through a proxy, either with the `--proxy` flag or with the
+standard environment variables:
+
+```sh
+instadl --proxy http://user:password@proxy.example.com:8080 <username>
+instadl --proxy socks5://127.0.0.1:1080 <username>
+
+# or, without the flag (HTTPS_PROXY, HTTP_PROXY and NO_PROXY; ALL_PROXY is not supported)
+HTTPS_PROXY=http://proxy.example.com:8080 instadl <username>
+```
+
+`--proxy` accepts `http`, `https`, `socks5` and `socks5h` URLs and takes priority over the environment variables. The program
+uses a single proxy for the whole run and does not rotate between several of them.
+
+A proxy is not a way around Instagram's blocks. It helps when the IP is what is blocked (or when your network requires a
+proxy), but it does not help when the account is rate limited or the session has expired, and changing IPs often while logged
+in may get the account flagged. The session credentials go through the proxy, so use only a proxy you trust.
 
 ## Output
 
@@ -151,7 +172,7 @@ printed when the program starts:
 
 | System | Default output directory |
 | --- | --- |
-| Windows | `%AppData%instadloutput` |
+| Windows | `%AppData%\instadl\output` |
 | Linux | `~/.config/instadl/output` (or `$XDG_CONFIG_HOME/instadl/output`) |
 | macOS | `~/Library/Application Support/instadl/output` |
 

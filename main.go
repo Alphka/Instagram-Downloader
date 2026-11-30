@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/url"
 	"os"
 	"os/signal"
 	"path/filepath"
@@ -11,6 +12,7 @@ import (
 	"github.com/Alphka/Instagram-Downloader/config"
 	"github.com/Alphka/Instagram-Downloader/download"
 	"github.com/Alphka/Instagram-Downloader/log"
+	"github.com/Alphka/Instagram-Downloader/validate"
 	"github.com/spf13/cobra"
 )
 
@@ -33,6 +35,7 @@ func main() {
 		setToken         string
 		setUserID        string
 		setSessionID     string
+		proxyFlag        string
 	)
 
 	rootCommand := &cobra.Command{
@@ -47,6 +50,17 @@ func main() {
 
 			if noHighlights {
 				noHighlightCover = true
+			}
+
+			var proxyURL *url.URL
+
+			if cmd.Flags().Changed("proxy") {
+				parsed, err := validate.ParseProxy(proxyFlag)
+				if err != nil {
+					return err
+				}
+
+				proxyURL = parsed
 			}
 
 			configDirectory, err := config.DefaultDirectory()
@@ -88,6 +102,7 @@ func main() {
 				Debug:                  debug,
 				FlatDirectory:          flatDirectory,
 				WithThumbnails:         withThumbnails,
+				Proxy:                  proxyURL,
 			}
 
 			downloader, err := download.NewDownloader(store, options)
@@ -101,6 +116,7 @@ func main() {
 
 	flags := rootCommand.Flags()
 	flags.StringVarP(&outputFlag, "output", "o", "", outputUsage())
+	flags.StringVar(&proxyFlag, "proxy", "", "proxy for all requests: http, https, socks5 or socks5h URL (default: HTTP_PROXY/HTTPS_PROXY environment variables)")
 	flags.StringVar(&setToken, "set-token", "", "set or overwrite authentication CSRF token")
 	flags.StringVar(&setUserID, "set-userid", "", "set or overwrite authentication user ID")
 	flags.StringVar(&setSessionID, "set-sessionid", "", "set or overwrite authentication session ID")
