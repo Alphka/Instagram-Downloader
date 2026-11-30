@@ -1,4 +1,4 @@
-// cspell:ignore Enabledrelayprovider
+// cspell:ignore Enabledrelayprovider Reco
 import { createReadStream, createWriteStream, existsSync, readFileSync, writeFileSync } from "node:fs"
 import { access, constants, mkdir, utimes, writeFile } from "node:fs/promises"
 import { API_QUERY, BASE_URL } from "./config.js"
@@ -401,9 +401,13 @@ export default class Downloader {
 	 * @param {number} [count]
 	 */
 	async GetTimeline(username, after, count = 12){
+		const { fb_dtsg } = this.config
+
 		/** @type {import("axios").AxiosResponse<import("./typings/api.js").QueryTimelineAPIResponse>} */
 		const response = await this.Request(API_QUERY, "POST", {
 			data: new URLSearchParams({
+				dpr: "1",
+				fb_dtsg: /** @type {string} */ (fb_dtsg),
 				variables: JSON.stringify({
 					data: {
 						count,
@@ -419,19 +423,23 @@ export default class Downloader {
 						first: count,
 						last: null
 					} : undefined),
-					__relay_internal__pv__PolarisIsLoggedInrelayprovider: true,
-					__relay_internal__pv__PolarisShareSheetV3relayprovider: true
+					__relay_internal__pv__PolarisMultiCaptionCarouselEnabledrelayprovider: true,
+					__relay_internal__pv__PolarisShortDramaEnabledrelayprovider: false,
+					__relay_internal__pv__PolarisReelsRecoDebugOverlayEnabledrelayprovider: false
 				}),
 				server_timestamps: "true",
 				fb_api_caller_class: "RelayModern",
 				fb_api_req_friendly_name: "PolarisProfilePostsQuery",
-				doc_id: "24388485070759223"
+				doc_id: "28991540097136703"
 			}),
 			headers: {
 				Accept: "*/*",
 				Priority: "u=1, i",
 				Referer: this.GetUserProfileLink(username),
 				"Content-Type": "application/x-www-form-urlencoded",
+				"Sec-Fetch-Dest": "empty",
+				"Sec-Fetch-Mode": "cors",
+				"Sec-Fetch-Site": "same-origin",
 				"X-Fb-Friendly-Name": "PolarisProfilePostsQuery",
 				"X-Root-Field-Name": "xdt_api__v1__feed__user_timeline_graphql_connection"
 			},
@@ -495,6 +503,9 @@ export default class Downloader {
 	 * @param {string} [username]
 	 */
 	async GetHighlightsContents(reelsIds, username){
+		const { fb_dtsg } = this.config
+		const friendlyName = "PolarisStoriesV3HighlightsPageQuery"
+
 		/**
 		 * @type {import("axios").AxiosResponse<
 		 * 	| import("./typings/api.js").HighlightsAPIResponse
@@ -503,18 +514,30 @@ export default class Downloader {
 		 * } */
 		const response = await this.Request(API_QUERY, "POST", {
 			data: new URLSearchParams({
+				dpr: "1",
+				fb_dtsg: /** @type {string} */ (fb_dtsg),
+				fb_api_caller_class: "RelayModern",
+				fb_api_req_friendly_name: friendlyName,
 				variables: JSON.stringify({
-					after: null,
-					before: null,
-					first: reelsIds.length,
 					initial_reel_id: reelsIds[0],
 					reel_ids: reelsIds,
-					last: null
+					first: reelsIds.length,
+					last: 2,
+					__relay_internal__pv__PolarisCommunityNoteStoriesLabelEnabledrelayprovider: true
 				}),
-				doc_id: "25536143079310158"
+				server_timestamps: "true",
+				doc_id: "28325328583775973"
 			}),
 			headers: {
-				Referer: username ? this.GetUserProfileLink(username) : BASE_URL + "/"
+				Accept: "*/*",
+				Priority: "u=1, i",
+				Referer: username ? this.GetUserProfileLink(username) : BASE_URL + "/",
+				"Content-Type": "application/x-www-form-urlencoded",
+				"Sec-Fetch-Dest": "empty",
+				"Sec-Fetch-Mode": "cors",
+				"Sec-Fetch-Site": "same-origin",
+				"X-Fb-Friendly-Name": friendlyName,
+				"X-Root-Field-Name": "xdt_api__v1__feed__reels_media__connection"
 			},
 			responseType: "json"
 		})
